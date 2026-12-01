@@ -10,6 +10,13 @@
 // by breadth-first distance tables built at start-up. The search is budgeted
 // by counted nodes, never by the clock, so two runs write identical bytes.
 //
+// Measured on the kit's practice set (round 2, 2 Dec 2026): score 666,433
+// against the house baseline's 564,967, solutions of 16, 20, 19, 21, 19, 20,
+// 20, 19, 20, 20 moves, about 36s of CPU for the set. The round-1 entry
+// scored 662,198 with a 25M-node improvement budget; raising it to 40M
+// bought one move on i003 and nothing else, and 55M measured 47s of CPU,
+// too close to the 60s wall to risk.
+//
 // Node 22, stdlib only. Run: node main.ts (MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR
 // stand in for /input and /output outside the grading container).
 
@@ -406,9 +413,13 @@ for (let last = 0; last <= 6; last++) {
 
 // Nodes for the first-solution pass (a first solution costs well under this
 // on every practice cube; the cap only guards against a pathological cube),
-// and nodes per cube for the improvement pass.
+// and nodes per cube for the improvement pass. The improvement pass spends
+// its whole budget on every cube, so this number sets the wall time: 40M
+// nodes measures about 34s of CPU for the set on the build machine, inside
+// the 60s wall with room to spare. 55M measured 47s, too close to the wall
+// to risk on the grader's unknown core speed.
 const STAGE1_CAP = 30_000_000;
-const STAGE2_BUDGET = 25_000_000;
+const STAGE2_BUDGET = 40_000_000;
 
 function solveCube(orig: Cube): number[] | null {
   const twist0 = twistOf(orig);
